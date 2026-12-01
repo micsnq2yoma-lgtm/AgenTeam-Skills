@@ -10,6 +10,7 @@ AgenTeam 技能：整理发票与支付截图，统一命名，按清单归档�
 - 按模板生成 `报销清单-*.docx`，自动求和、保留表头/签字栏/注意事项
 - 同一张清单的发票、截图、清单自动归到一个 `用途_日期` 文件夹
 - 用途库可选、可扩展（`purposes.json`）
+- 生成无纸化报销邮件：正文含费用清单、姓名学号，附件齐全，输出可直接打开的 `.eml` 草稿
 
 ## 安装
 
@@ -51,6 +52,9 @@ python scripts/build_list.py --items items.json --template 报销清单.docx \
   --out 报销清单-20260101.docx --purpose "项目材料"
 python scripts/organize_batch.py --items items.json --source <目录> \
   --purpose "项目材料" --date 20260101 --apply
+python scripts/compose_email.py --items items.json --attach-dir <批次目录> \
+  --purpose "项目材料" --name 张三 --student-id 1234567890 \
+  --out <批次目录> --eml
 ```
 
 ## 目录
@@ -59,8 +63,10 @@ python scripts/organize_batch.py --items items.json --source <目录> \
 invoice-reimbursement/
 ├── SKILL.md
 ├── purposes.json
+├── mail.json
 └── scripts/
     ├── extract_invoices.py
     ├── build_list.py
-    └── organize_batch.py
+    ├── organize_batch.py
+    └── compose_email.py
 ```

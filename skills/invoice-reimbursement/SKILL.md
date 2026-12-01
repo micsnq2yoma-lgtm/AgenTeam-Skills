@@ -34,8 +34,12 @@ metadata:
 ```json
 {
   "purposes": [
-    { "label": "会议差旅报销", "added": "2026-12-01", "aliases": ["差旅", "会议"] },
-    { "label": "项目材料采购", "added": "2026-12-01", "aliases": ["项目材料", "材料采购"] }
+    {
+      "label": "项目材料采购",
+      "added": "2026-11-29",
+      "aliases": ["轮足小车", "机器人项目", "轮足"]
+    },
+    { "label": "IROS会议签证办理", "added": "2026-11-29", "aliases": [] }
   ]
 }
 ```
@@ -52,7 +56,7 @@ python "<skill>/scripts/build_list.py" --add-purpose "XX项目材料"
 ```bash
 python "<skill>/scripts/build_list.py" --items items.json \
   --template 报销清单-张三.docx --out 报销清单-张三-20261129.docx \
-  --purpose "项目材料"
+  --purpose "轮足小车"
 ```
 
 规则：
@@ -62,6 +66,7 @@ python "<skill>/scripts/build_list.py" --items items.json \
 - 用途写成正式名称（「项目材料采购」），不要写简称入库。
 6. **发票签名、导师签字、系统填报**是人工步骤，永远列入最后的「待办」。
 7. **一张清单一 个文件夹**：清单、发票、支付截图一起归档到 `用途_日期` 文件夹，不要散在主目录里。
+8. **邮件只生成草稿，不代发**：收件人、抄送、正文、附件全部备好，由用户确认后点发送。
 
 ## 流程
 
@@ -157,14 +162,14 @@ python "<skill>/scripts/build_list.py" \
   --items items.json \
   --template "报销清单-张三.docx" \
   --out "报销清单-张三-20261129.docx" \
-  --purpose "项目材料"
+  --purpose "轮足小车"
 ```
 
 没有模板就新建（会自动生成「报销明细 / 报销金额 / 备注(用途)」三列表格 + 签字栏）：
 
 ```bash
 python "<skill>/scripts/build_list.py" --items items.json \
-  --out "报销清单-张三-20261129.docx" --purpose "项目材料" \
+  --out "报销清单-张三-20261129.docx" --purpose "轮足小车" \
   --name "张三" --工号 "1234567890" --手机 "13800138000"
 ```
 
@@ -206,13 +211,50 @@ soffice --headless --convert-to pdf --outdir /tmp/preview "报销清单-张三-2
 用 Read 看 PDF 首页，检查：行数对不对、有没有文字换行挤成三行、合计是否正确、签字栏还在。
 Windows 下 soffice 路径通常是 `C:\Program Files\LibreOffice\program\soffice.exe`；没有就跳过，但要在汇报里说明没做目检。
 
-### 9. 汇报
+### 9. 生成报销邮件（无纸化）
+
+学校/单位多为无纸化报销：把材料直接发给审核老师，正文里写清清单、姓名、学号。
+
+```bash
+python "<skill>/scripts/compose_email.py" --items items.json \
+  --attach-dir "<批次文件夹>" \
+  --purpose "项目材料采购" \
+  --name 张三 --student-id 1234567890 --phone 13800138000 \
+  --date 20261201 --out "<批次文件夹>" --eml
+```
+
+收件人/抄送默认读 `mail.json`，可用 `--to` / `--cc` 覆盖。
+`items.json` 里给每条加 `"order": "订单号"` 会写进正文；`"notes": [...]` 作为「三、说明」。
+
+**邮件正文必须包含**：
+
+1. 称呼（方老师：）
+2. 姓名 + 学号（学号不要漏，审核要用）
+3. 费用清单：逐项名称、金额、订单号，末尾合计
+4. 附件列表：按「发票 / 支付凭证截图 / 行程单 / 会议材料 / 报销清单」分组并标注数量
+5. 说明：补开票、含运费、优惠等异常情况要主动写清楚
+6. 签名：姓名、学号、电话
+
+**材料按报销类型要齐全**：
+
+| 类型 | 必需材料 |
+|---|---|
+| 普通采购 | 发票 + 付款凭证截图 |
+| 打车 | 发票 + 行程单（必须有行程单） |
+| 会议差旅 | 会议通知 + 出国批件 + 发票 + 付款凭证截图；机票需能看出经济舱 |
+| 住宿 | 发票 + 付款凭证 |
+
+**发送方式**：多数环境没有邮件发送通道，技能只生成 `.eml` 草稿（收件人、抄送、正文、附件齐全）。
+**绝不代发邮件**——把 `.eml` 交给用户，由其确认后手动发送。
+
+### 10. 汇报
 
 给用户一张最终对照表（发票名 / 截图名 / 金额 / 订单号），加上：
 
 - 合计金额、归档文件夹路径
+- 邮件草稿路径、收件人、抄送、主题
 - 哪些条目缺凭证、哪些金额有出入、哪些日期是补开票
-- 人工待办：发票手写签名（蓝/黑笔）、导师签字、系统填报
+- 人工待办：发票手写签名（蓝/黑笔）、导师签字、系统填报、**点发送**
 
 ## 常见坑
 
@@ -231,15 +273,11 @@ Windows 下 soffice 路径通常是 `C:\Program Files\LibreOffice\program\soffic
 - `pypdf`：`pip install pypdf`（或 PyPDF2）
 - 可选 `LibreOffice`：用于把 docx 转 PDF 做版面目检；没有就跳过这一步
 
-首次使用前建议跑一次：
-
-```bash
-python -c "import docx, pypdf; print('ok')"
-```
-
 ## 文件
 
 - `purposes.json` — 报销用途库（备注列的可选项）
+- `mail.json` — 邮件默认收件人、抄送、模板
 - `scripts/extract_invoices.py` — 批量提取 PDF 发票文本
 - `scripts/build_list.py` — 按模板或新建生成报销清单 docx
 - `scripts/organize_batch.py` — 把同一张清单的材料归到一个文件夹
+- `scripts/compose_email.py` — 生成报销邮件正文与 .eml 草稿

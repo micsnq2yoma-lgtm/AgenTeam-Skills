@@ -1,0 +1,20 @@
+{
+  "_comment": "报销邮件默认配置。to/cc 可用 --to/--cc 覆盖；signature 里的占位符由命令行参数填充。",
+  "to": [
+    {
+      "name": "王老师",
+      "address": "wang.laoshi@example.edu.cn"
+    }
+  ],
+  "cc": [
+    {
+      "name": "李老师",
+      "address": "li.laoshi@example.edu.cn"
+    }
+  ],
+  "subject_template": "【报销】{name}｜{purpose}｜{count} 项 合计 {total} 元",
+  "greeting": "{to_names}：",
+  "intro": "您好！我是 {name}（学号 {student_id}），现将「{purpose}」的报销材料发送给您，请查收。",
+  "closing": "如有需要补充的材料，请随时告知。\n祝好！",
+  "signature": "{name}\n学号：{student_id}\n电话：{phone}"
+}

@@ -14,7 +14,7 @@ agenteam skill add micsnq2yoma-lgtm/AgenTeam-Skills --skill <名称>
 
 | 名称 | 用途 |
 |---|---|
-| [`invoice-reimbursement`](skills/invoice-reimbursement/) | 整理发票与支付截图、统一命名、按清单归档，并生成报销清单 Word 文档 |
+| [`invoice-reimbursement`](skills/invoice-reimbursement/) | 整理发票与支付截图、统一命名、按清单归档，生成报销清单 Word 文档与无纸化报销邮件草稿 |
 
 ## 添加新 Skill
 
