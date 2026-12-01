@@ -32,7 +32,7 @@ agenteam skill add micsnq2yoma-lgtm/AgenTeam-Skills --skill invoice-reimbursemen
 
 新安装的 Skill 通常在新 Session 或应用重启后才完整加载。
 
-> 用途库 `purposes.json` 保存在已安装的 Skill 目录里。用 `--force` 更新会用仓库里的示例覆盖它，更新前请先备份自己登记的用途。
+> 自己登记的用途保存在 AgenTeam 个人数据目录（`~/.agenteam/skill-data/invoice-reimbursement/purposes.json`），用 `--force` 更新 Skill 不会覆盖。旧版本写在 Skill 目录里的用途，首次运行时会自动迁移过去。
 
 ## 依赖
 

@@ -20,5 +20,6 @@ agenteam skill add micsnq2yoma-lgtm/AgenTeam-Skills --skill <名称>
 
 1. 新建 `skills/<名称>/SKILL.md`，frontmatter 的 `name` 与目录名一致，`description` 写清触发场景。
 2. 脚本放在 `skills/<名称>/scripts/`，依赖写进 Skill 自己的 README。
-3. 不提交密钥、个人信息或真实业务数据，示例一律用占位值。
-4. 在上表登记，然后提交。
+3. 用户数据（如用途库、偏好）写到 `$AGENTEAM_SKILL_DATA_ROOT/<名称>/`，不要写进 Skill 目录——Skill 更新会整体替换安装目录。
+4. 不提交密钥、个人信息或真实业务数据，示例一律用占位值。
+5. 在上表登记，然后提交。

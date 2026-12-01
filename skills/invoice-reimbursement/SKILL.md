@@ -29,7 +29,7 @@ metadata:
 
 ## 用途库
 
-`purposes.json` 存放所有可选的报销用途，备注(用途) 列从这里取。
+用途库存放所有可选的报销用途，备注(用途) 列从这里取。用户登记的用途保存在 AgenTeam 的个人数据目录 `$AGENTEAM_SKILL_DATA_ROOT/invoice-reimbursement/purposes.json`，Skill 更新不会覆盖；Skill 目录里的 `purposes.json` 只是示例，个人用途库不存在时才读取它。
 
 ```json
 {
@@ -286,7 +286,7 @@ python "<skill>/scripts/compose_email.py" --items items.json \
 
 ## 文件
 
-- `purposes.json` — 报销用途库（备注列的可选项）
+- `purposes.json` — 用途库示例；个人用途库在 `$AGENTEAM_SKILL_DATA_ROOT/invoice-reimbursement/`
 - `mail.json` — 邮件默认收件人、抄送、模板
 - `scripts/extract_invoices.py` — 批量提取 PDF 发票文本
 - `scripts/build_list.py` — 按模板或新建生成报销清单 docx

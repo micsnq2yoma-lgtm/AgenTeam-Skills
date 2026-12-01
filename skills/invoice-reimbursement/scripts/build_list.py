@@ -25,6 +25,7 @@ items.json:
 """
 import argparse
 import json
+import os
 import shutil
 import sys
 from copy import deepcopy
@@ -37,25 +38,53 @@ from docx.oxml.ns import qn
 from docx.shared import Inches, Pt
 
 FONT = "微软雅黑"
-PURPOSES_FILE = Path(__file__).resolve().parent.parent / "purposes.json"
+SKILL_NAME = "invoice-reimbursement"
+# Skill 目录里的 purposes.json 只是随 Skill 发布的示例；用户登记的用途存在
+# AgenTeam 提供的个人数据目录里，Skill 更新（skill add --force）不会覆盖。
+EXAMPLE_PURPOSES_FILE = Path(__file__).resolve().parent.parent / "purposes.json"
+EXAMPLE_LABELS = {"会议差旅报销", "项目材料采购"}
 
 
-def load_purposes(path: Path = PURPOSES_FILE) -> list:
-    """返回 [{"label":..., "aliases": [...]}, ...]"""
-    if not path.exists():
-        return []
+def skill_data_dir() -> Path:
+    """$AGENTEAM_SKILL_DATA_ROOT/<skill>；旧版 App 未注入时回退到 ~/.agenteam/skill-data。"""
+    root = os.environ.get("AGENTEAM_SKILL_DATA_ROOT") or str(Path.home() / ".agenteam" / "skill-data")
+    return Path(root) / SKILL_NAME
+
+
+PURPOSES_FILE = skill_data_dir() / "purposes.json"
+
+
+def _read_purposes(path: Path) -> list:
     data = json.loads(path.read_text(encoding="utf-8"))
     if isinstance(data, dict):
         return data.get("purposes", [])
     return data
 
 
+def load_purposes(path: Path = PURPOSES_FILE) -> list:
+    """返回 [{"label":..., "aliases": [...]}, ...]
+
+    读取顺序：个人数据目录 → Skill 自带示例。旧版本把用户登记的用途直接写在
+    Skill 目录里；发现 Skill 目录的用途库与示例不同、而个人数据目录还没有时，
+    先把它复制到个人数据目录，避免下次更新时丢失。
+    """
+    if path.exists():
+        return _read_purposes(path)
+    if not EXAMPLE_PURPOSES_FILE.exists():
+        return []
+    bundled = _read_purposes(EXAMPLE_PURPOSES_FILE)
+    if path == PURPOSES_FILE and {p.get("label") for p in bundled} != EXAMPLE_LABELS:
+        save_purposes(bundled, path)
+    return bundled
+
+
 def save_purposes(purposes: list, path: Path = PURPOSES_FILE) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(
             {
-                "_comment": "报销用途库。备注(用途) 列从这里选；新增用途用 build_list.py "
-                '--add-purpose "..." 登记，或直接编辑本文件。',
+                "_comment": "报销用途库（个人数据，Skill 更新不会覆盖）。备注(用途) 列从这里选；"
+                '新增用途用 build_list.py --add-purpose "..." 登记，或直接编辑本文件。',
                 "purposes": purposes,
             },
             ensure_ascii=False,
@@ -282,7 +311,7 @@ def main() -> None:
     ap.add_argument("--purpose", help="备注(用途)，写用途库里的全称或别名")
     ap.add_argument("--list-purposes", action="store_true", help="列出已登记的用途后退出")
     ap.add_argument("--add-purpose", help='登记新用途，如 --add-purpose "XX项目材料"')
-    ap.add_argument("--purposes-file", default=str(PURPOSES_FILE), help="用途库路径")
+    ap.add_argument("--purposes-file", default=str(PURPOSES_FILE), help="用途库路径（默认在 AgenTeam 个人数据目录）")
     args = ap.parse_args()
 
     purposes_path = Path(args.purposes_file)
