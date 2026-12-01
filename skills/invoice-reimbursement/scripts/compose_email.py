@@ -157,7 +157,11 @@ def main() -> None:
         f"主题: {subject}\n\n{body}\n",
         encoding="utf-8",
     )
+    # 网页邮箱（163/QQ/网页版）用：只有正文，全选粘贴即可，没有表头干扰
+    body_path = out_dir / f"报销邮件正文-{args.name}-{args.date}.txt"
+    body_path.write_text(body + "\n", encoding="utf-8")
     print(f"已生成正文: {stem}.txt")
+    print(f"已生成纯正文: {body_path.name}（网页邮箱复制粘贴用）")
     print(f"主题: {subject}")
     print(f"收件人: {', '.join(n['address'] for n in to_list) or '(未设置)'}")
     print(f"抄送: {', '.join(n['address'] for n in cc_list) or '(无)'}")
