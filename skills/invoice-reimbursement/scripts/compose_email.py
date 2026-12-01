@@ -19,7 +19,19 @@ from email.message import EmailMessage
 from email.utils import formataddr
 from pathlib import Path
 
-MAIL_CFG = Path(__file__).resolve().parent.parent / "mail.json"
+import os
+
+EXAMPLE_MAIL_CFG = Path(__file__).resolve().parent.parent / "mail.json"
+
+
+def personal_mail_cfg() -> Path:
+    """个人邮件配置在 AgenTeam 个人数据目录里，Skill 更新不会覆盖。"""
+    root = os.environ.get("AGENTEAM_SKILL_DATA_ROOT") or str(Path.home() / ".agenteam" / "skill-data")
+    return Path(root) / "invoice-reimbursement" / "mail.json"
+
+
+# 优先用个人配置（真实收件人、签名）；没有时才用 Skill 自带的占位示例。
+MAIL_CFG = personal_mail_cfg() if personal_mail_cfg().exists() else EXAMPLE_MAIL_CFG
 
 IMAGE_EXT = {".jpg", ".jpeg", ".png", ".webp"}
 
@@ -113,7 +125,7 @@ def main() -> None:
     ap.add_argument("--note", action="append", default=[], help="说明条目，可重复")
     ap.add_argument("--eml", action="store_true", help="同时生成 .eml 草稿")
     ap.add_argument("--zip", action="store_true", help="同时生成材料 zip")
-    ap.add_argument("--mail-config", default=str(MAIL_CFG))
+    ap.add_argument("--mail-config", default=str(MAIL_CFG), help="邮件配置；默认先找个人数据目录里的 mail.json，再用 Skill 自带示例")
     args = ap.parse_args()
 
     cfg = load_cfg(Path(args.mail_config))

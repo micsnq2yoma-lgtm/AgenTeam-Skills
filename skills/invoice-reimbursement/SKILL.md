@@ -223,7 +223,7 @@ python "<skill>/scripts/compose_email.py" --items items.json \
   --date 20261201 --out "<批次文件夹>" --eml
 ```
 
-收件人/抄送默认读 `mail.json`，可用 `--to` / `--cc` 覆盖。
+收件人/抄送默认读个人配置 `$AGENTEAM_SKILL_DATA_ROOT/invoice-reimbursement/mail.json`（不存在时用 Skill 自带的占位示例 `mail.json`），可用 `--to` / `--cc` 覆盖。用户第一次提供真实收件人时，把示例复制到个人配置路径再修改，不要改 Skill 目录里的示例——Skill 更新会覆盖它。
 `items.json` 里给每条加 `"order": "订单号"` 会写进正文；`"notes": [...]` 作为「三、说明」。
 
 **邮件正文必须包含**：
@@ -287,7 +287,7 @@ python "<skill>/scripts/compose_email.py" --items items.json \
 ## 文件
 
 - `purposes.json` — 用途库示例；个人用途库在 `$AGENTEAM_SKILL_DATA_ROOT/invoice-reimbursement/`
-- `mail.json` — 邮件默认收件人、抄送、模板
+- `mail.json` — 邮件配置示例；个人配置在 `$AGENTEAM_SKILL_DATA_ROOT/invoice-reimbursement/mail.json`
 - `scripts/extract_invoices.py` — 批量提取 PDF 发票文本
 - `scripts/build_list.py` — 按模板或新建生成报销清单 docx
 - `scripts/organize_batch.py` — 把同一张清单的材料归到一个文件夹
