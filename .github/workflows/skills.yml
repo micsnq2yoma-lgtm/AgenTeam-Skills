@@ -1,0 +1,45 @@
+name: skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Versions come from the last commit touching each Skill directory.
+          fetch-depth: 0
+      - run: python3 -m pip install --quiet "cryptography==44.0.0"
+      - run: python3 -m unittest discover -s tools -v
+      - run: python3 tools/skillpack.py pack
+
+  publish:
+    needs: validate
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    # One publish at a time; never cancel one midway.
+    concurrency:
+      group: publish-skills
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 -m pip install --quiet "cryptography==44.0.0"
+      # Until the four values below are configured this step only prints a notice.
+      - run: python3 tools/skillpack.py publish
+        env:
+          HUB_URL: ${{ vars.HUB_URL }}
+          SKILLS_KEY_ID: ${{ vars.SKILLS_KEY_ID }}
+          HUB_PUBLISH_TOKEN: ${{ secrets.HUB_PUBLISH_TOKEN }}
+          SKILLS_SIGNING_KEY: ${{ secrets.SKILLS_SIGNING_KEY }}
