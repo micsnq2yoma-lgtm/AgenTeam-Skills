@@ -51,6 +51,9 @@ def classify(path: Path) -> str:
         return "会议通知"
     if any(k in stem for k in ("批件", "出国")):
         return "出国批件"
+    # 支付凭证也可能存成 PDF（截图转存、支付宝回单），要在 pdf→发票 之前判断
+    if any(k in stem for k in ("支付凭证", "支付截图", "付款凭证", "回单", "账单")):
+        return "支付凭证"
     if ext in IMAGE_EXT:
         return "支付凭证截图"
     if ext == ".pdf":
@@ -86,7 +89,7 @@ def build_body(items, purpose, person, attachments, notes, cfg) -> str:
     groups = {}
     for p in attachments:
         groups.setdefault(classify(p), []).append(p)
-    order = ["发票", "支付凭证截图", "行程单 / 机票", "会议通知", "出国批件", "报销清单", "其他材料"]
+    order = ["发票", "支付凭证", "支付凭证截图", "行程单 / 机票", "会议通知", "出国批件", "报销清单", "其他材料"]
     lines.append(f"二、附件（共 {len(attachments)} 个文件）")
     for g in order:
         if g not in groups:
